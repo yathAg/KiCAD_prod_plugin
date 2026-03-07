@@ -1,0 +1,49 @@
+{
+    "$schema":  "https://gitlab.com/kicad/code/kicad/-/raw/master/kicad/pcm/schemas/pcm.v1.schema.json#/definitions/PackageArray",
+    "packages":  [
+                     {
+                         "$schema":  "https://go.kicad.org/pcm/schemas/v1",
+                         "name":  "One Click Production",
+                         "description":  "Runs JLC toolkit, schematic PDF, and top/bottom 3D images in one click.",
+                         "description_full":  "One click KiCad production flow for PCB projects: JLC toolkit generation using fabrication-toolkit-options.json, schematic PDF export, and 3D render export (TOP/BOT).",
+                         "identifier":  "com.github.yatha.kicad-prod-plugin",
+                         "type":  "plugin",
+                         "author":  {
+                                        "contact":  {
+                                                        "web":  "https://github.com/yatha"
+                                                    },
+                                        "name":  "yatha"
+                                    },
+                         "maintainer":  {
+                                            "contact":  {
+                                                            "web":  "https://github.com/yatha"
+                                                        },
+                                            "name":  "yatha"
+                                        },
+                         "license":  "MIT",
+                         "resources":  {
+                                           "homepage":  "https://github.com/yatha"
+                                       },
+                         "tags":  [
+                                      "kicad",
+                                      "production",
+                                      "jlcpcb"
+                                  ],
+                         "versions":  [
+                                          {
+                                              "version":  "1.0.0",
+                                              "status":  "stable",
+                                              "kicad_version":  "9.0",
+                                              "runtime":  "swig",
+                                              "platforms":  [
+                                                                "windows"
+                                                            ],
+                                              "download_url":  "https://raw.githubusercontent.com/yathAg/KiCAD_prod_plugin/main/one-click-production-1.0.0.zip",
+                                              "download_sha256":  "33694cebc54a615ca17dcdf5f1261c32427eb0e1a659c0facde76c7111cbda9e",
+                                              "download_size":  4665,
+                                              "install_size":  13538
+                                          }
+                                      ]
+                     }
+                 ]
+}
