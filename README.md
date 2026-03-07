@@ -5,7 +5,7 @@ This folder contains a KiCad custom repository for Plugin and Content Manager (P
 Files:
 - repository.json
 - packages.json
-- one-click-production-1.0.0.zip
+- one-click-production-1.0.1.zip
 
 Current base URL:
 - https://raw.githubusercontent.com/yathAg/KiCAD_prod_plugin/main

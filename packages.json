@@ -31,17 +31,17 @@
                                   ],
                          "versions":  [
                                           {
-                                              "version":  "1.0.0",
+                                              "version":  "1.0.1",
                                               "status":  "stable",
                                               "kicad_version":  "9.0",
                                               "runtime":  "swig",
                                               "platforms":  [
                                                                 "windows"
                                                             ],
-                                              "download_url":  "https://raw.githubusercontent.com/yathAg/KiCAD_prod_plugin/main/one-click-production-1.0.0.zip",
-                                              "download_sha256":  "384228896af5bb9dc8e61541488e0378f4f9cfce23b8b39ec3f918e4ea8f1f0b",
-                                              "download_size":  4661,
-                                              "install_size":  13497
+                                              "download_url":  "https://raw.githubusercontent.com/yathAg/KiCAD_prod_plugin/main/one-click-production-1.0.1.zip",
+                                              "download_sha256":  "2fffa8a991917a2dcf65f91f8ba9107ba8e470ed5ca287b065401e238fe364df",
+                                              "download_size":  7329,
+                                              "install_size":  16143
                                           }
                                       ]
                      }

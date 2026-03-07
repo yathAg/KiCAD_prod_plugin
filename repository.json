@@ -8,9 +8,9 @@
                        "name":  "yatha"
                    },
     "packages":  {
-                     "update_time_utc":  "2026-03-07 20:17:54",
+                     "update_time_utc":  "2026-03-07 20:22:45",
                      "url":  "https://raw.githubusercontent.com/yathAg/KiCAD_prod_plugin/main/packages.json",
-                     "sha256":  "cd48709315a3b83ecc5cb7ad78525bcf2a29a4f0500f5ed32e07ce1455e65169",
-                     "update_timestamp":  1772914674
+                     "sha256":  "68277bd67e74e65c199456da29c1eaf0d6bd029118ef9f70f9ff74b104caf3b8",
+                     "update_timestamp":  1772914965
                  }
 }
