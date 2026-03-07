@@ -39,9 +39,9 @@
                                                                 "windows"
                                                             ],
                                               "download_url":  "https://raw.githubusercontent.com/yathAg/KiCAD_prod_plugin/main/one-click-production-1.0.0.zip",
-                                              "download_sha256":  "33694cebc54a615ca17dcdf5f1261c32427eb0e1a659c0facde76c7111cbda9e",
-                                              "download_size":  4665,
-                                              "install_size":  13538
+                                              "download_sha256":  "384228896af5bb9dc8e61541488e0378f4f9cfce23b8b39ec3f918e4ea8f1f0b",
+                                              "download_size":  4661,
+                                              "install_size":  13497
                                           }
                                       ]
                      }

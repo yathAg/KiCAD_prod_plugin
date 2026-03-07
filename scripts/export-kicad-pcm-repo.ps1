@@ -32,6 +32,17 @@ function Ensure-Dir {
     New-Item -ItemType Directory -Path $PathValue -Force | Out-Null
 }
 
+function Write-Utf8NoBomLf {
+    param(
+        [Parameter(Mandatory = $true)][string]$PathValue,
+        [Parameter(Mandatory = $true)][string]$Content
+    )
+
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    $normalized = $Content -replace "`r`n", "`n"
+    [System.IO.File]::WriteAllText($PathValue, $normalized, $utf8NoBom)
+}
+
 function New-UtcTimeString {
     return (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss")
 }
@@ -113,7 +124,7 @@ try {
     }
 
     $metadataPath = Join-Path $payloadRoot "metadata.json"
-    $metadataArchive | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $metadataPath -Encoding Ascii
+    Write-Utf8NoBomLf -PathValue $metadataPath -Content ($metadataArchive | ConvertTo-Json -Depth 20)
 
     if (Test-Path -LiteralPath $pkgPath) {
         Remove-Item -LiteralPath $pkgPath -Force
@@ -146,7 +157,7 @@ try {
         '$schema' = "https://gitlab.com/kicad/code/kicad/-/raw/master/kicad/pcm/schemas/pcm.v1.schema.json#/definitions/PackageArray"
         packages = @($metadataRepo)
     }
-    $packagesObject | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $packagesPath -Encoding Ascii
+    Write-Utf8NoBomLf -PathValue $packagesPath -Content ($packagesObject | ConvertTo-Json -Depth 20)
 
     $packagesHash = (Get-FileHash -LiteralPath $packagesPath -Algorithm SHA256).Hash.ToLowerInvariant()
     $ts = Get-UnixTimestamp
@@ -168,7 +179,7 @@ try {
             update_timestamp = $ts
         }
     }
-    $repoObject | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $repoPath -Encoding Ascii
+    Write-Utf8NoBomLf -PathValue $repoPath -Content ($repoObject | ConvertTo-Json -Depth 20)
 
     $readmePath = Join-Path $resolvedOutput "README.md"
     $readmeLines = @(
