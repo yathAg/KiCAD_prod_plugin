@@ -1,5 +1,7 @@
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -7,6 +9,10 @@ from typing import Callable, Dict, List, Tuple
 
 import pcbnew  # type: ignore
 import wx
+
+# Newest first: used for default install and 3rd-party plugin folders.
+_KICAD_VERSIONS = ("10.0", "9.0", "8.0")
+_PYTHON_NAME = re.compile(r"^python(3(\.\d+)?)?(\.exe)?$")
 
 
 class OneClickProductionPlugin(pcbnew.ActionPlugin):
@@ -159,42 +165,63 @@ class _ProductionRunner:
                 "opaque",
                 self.board_path,
             ],
+            retry_without_preset=True,
         )
 
     def _resolve_kicad_cli(self) -> str:
-        candidates = [
-            os.path.join(os.path.dirname(sys.executable), "kicad-cli.exe"),
-            r"C:\Program Files\KiCad\9.0\bin\kicad-cli.exe",
-            r"C:\Program Files\KiCad\8.0\bin\kicad-cli.exe",
-            r"C:\Program Files\KiCad\bin\kicad-cli.exe",
+        exe_dir = os.path.dirname(sys.executable) if sys.executable else ""
+        candidates: List[str] = []
+        if exe_dir:
+            candidates += [
+                os.path.join(exe_dir, "kicad-cli.exe"),
+                os.path.join(exe_dir, "kicad-cli"),
+            ]
+        on_path = shutil.which("kicad-cli")
+        if on_path:
+            candidates.append(on_path)
+        candidates += [
+            "/usr/bin/kicad-cli",
+            "/usr/local/bin/kicad-cli",
+            "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli",
         ]
+        for ver in _KICAD_VERSIONS:
+            candidates.append(rf"C:\Program Files\KiCad\{ver}\bin\kicad-cli.exe")
+        candidates.append(r"C:\Program Files\KiCad\bin\kicad-cli.exe")
+
         for candidate in candidates:
-            if os.path.isfile(candidate):
+            if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
                 return candidate
-        raise RuntimeError("kicad-cli.exe not found.")
+        raise RuntimeError("kicad-cli not found (checked next to KiCad, PATH and default install folders).")
 
     def _resolve_kicad_python(self) -> str:
-        candidates = []
+        candidates: List[str] = []
 
         if sys.executable:
+            exe_dir = os.path.dirname(sys.executable)
             candidates.append(sys.executable)
-            candidates.append(os.path.join(os.path.dirname(sys.executable), "python.exe"))
+            candidates.append(os.path.join(exe_dir, "python.exe"))
+            candidates.append(os.path.join(exe_dir, "python3"))
 
-        candidates.extend(
-            [
-                r"C:\Program Files\KiCad\9.0\bin\python.exe",
-                r"C:\Program Files\KiCad\8.0\bin\python.exe",
-                r"C:\Program Files\KiCad\bin\python.exe",
-            ]
-        )
+        if os.name == "nt":
+            for ver in _KICAD_VERSIONS:
+                candidates.append(rf"C:\Program Files\KiCad\{ver}\bin\python.exe")
+            candidates.append(r"C:\Program Files\KiCad\bin\python.exe")
+        else:
+            # Inside pcbnew on Linux/macOS sys.executable is often the KiCad binary itself,
+            # so fall back to the interpreter KiCad's pcbnew module was built for.
+            candidates.append(
+                "/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3"
+            )
+            on_path = shutil.which("python3")
+            if on_path:
+                candidates.append(on_path)
+            candidates.append("/usr/bin/python3")
 
         for candidate in candidates:
-            if not candidate:
-                continue
-            if not os.path.isfile(candidate):
+            if not candidate or not os.path.isfile(candidate):
                 continue
             name = os.path.basename(candidate).lower()
-            if name in ("python.exe", "python3.exe", "python"):
+            if _PYTHON_NAME.match(name):
                 return candidate
 
         raise RuntimeError(
@@ -202,38 +229,53 @@ class _ProductionRunner:
         )
 
     def _resolve_jlc_plugin_dir(self) -> str:
-        search_roots = []
+        search_roots: List[str] = []
 
         this_plugin_root = os.path.dirname(os.path.abspath(__file__))
         search_roots.append(os.path.dirname(this_plugin_root))
 
+        for ver in _KICAD_VERSIONS:
+            env_root = os.environ.get(f"KICAD{ver.split('.')[0]}_3RD_PARTY")
+            if env_root:
+                search_roots.append(os.path.join(env_root, "plugins"))
+
         home = os.path.expanduser("~")
-        search_roots.append(os.path.join(home, "Documents", "KiCad", "9.0", "3rdparty", "plugins"))
-        search_roots.append(os.path.join(home, "AppData", "Roaming", "KiCad", "9.0", "3rdparty", "plugins"))
-        search_roots.append(os.path.join(home, "AppData", "Roaming", "kicad", "9.0", "3rdparty", "plugins"))
+        bases = [
+            os.path.join(home, ".local", "share", "kicad"),
+            os.path.join(home, ".var", "app", "org.kicad.KiCad", "data", "kicad"),
+            os.path.join(home, "Documents", "KiCad"),
+            os.path.join(home, "AppData", "Roaming", "KiCad"),
+            os.path.join(home, "AppData", "Roaming", "kicad"),
+        ]
+        xdg = os.environ.get("XDG_DATA_HOME")
+        if xdg:
+            bases.insert(0, os.path.join(xdg, "kicad"))
+        for base in bases:
+            for ver in _KICAD_VERSIONS:
+                search_roots.append(os.path.join(base, ver, "3rdparty", "plugins"))
 
         matches: List[str] = []
+        seen = set()
         for root in search_roots:
             if not os.path.isdir(root):
                 continue
-            for name in os.listdir(root):
+            for name in sorted(os.listdir(root)):
                 path = os.path.join(root, name)
-                if not os.path.isdir(path):
+                real = os.path.realpath(path)
+                if real in seen or not os.path.isdir(path):
                     continue
                 if os.path.isfile(os.path.join(path, "cli.py")) and os.path.isfile(
                     os.path.join(path, "__init__.py")
                 ):
+                    seen.add(real)
                     matches.append(path)
 
         if not matches:
             raise RuntimeError("Could not find the installed JLC plugin folder.")
 
+        # Keep search order (this KiCad's plugin folder first, newest KiCad version next).
         preferred = [m for m in matches if ("bennymeg" in m.lower() or "jlc" in m.lower())]
-        if len(preferred) == 1:
-            return preferred[0]
-        if preferred:
-            return sorted(preferred)[0]
-        return sorted(matches)[0]
+        return preferred[0] if preferred else matches[0]
 
     def _resolve_single_file(self, folder: str, ext: str) -> str:
         entries = [f for f in os.listdir(folder) if f.lower().endswith(ext.lower())]
@@ -279,7 +321,25 @@ class _ProductionRunner:
 
         return args
 
-    def _run_process(self, step: str, cmd: List[str], cwd: str = "", env: Dict[str, str] = None) -> None:
+    def _run_process(
+        self,
+        step: str,
+        cmd: List[str],
+        cwd: str = "",
+        env: Dict[str, str] = None,
+        retry_without_preset: bool = False,
+    ) -> None:
+        if retry_without_preset and "--preset" in cmd:
+            try:
+                self._run_process(step, cmd, cwd=cwd, env=env)
+                return
+            except RuntimeError:
+                i = cmd.index("--preset")
+                fallback = cmd[:i] + cmd[i + 2 :]
+                self._append_log(f"{step}: retrying without '--preset {cmd[i + 1]}'")
+                self._run_process(step, fallback, cwd=cwd, env=env)
+                return
+
         actual_cwd = cwd if cwd else self.project_dir
         self._append_log(f"--- {step} ---")
         self._append_log(f"CMD: {' '.join(cmd)}")
