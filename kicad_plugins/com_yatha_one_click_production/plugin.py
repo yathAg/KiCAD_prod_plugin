@@ -15,6 +15,19 @@ _KICAD_VERSIONS = ("10.0", "9.0", "8.0")
 _PYTHON_NAME = re.compile(r"^python(3(\.\d+)?)?(\.exe)?$")
 
 
+def _imports_pcbnew(python_exe: str) -> bool:
+    try:
+        result = subprocess.run(
+            [python_exe, "-c", "import pcbnew"],
+            capture_output=True,
+            timeout=60,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return result.returncode == 0
+
+
 class OneClickProductionPlugin(pcbnew.ActionPlugin):
     def __init__(self):
         self.name = "One Click Production"
@@ -207,25 +220,31 @@ class _ProductionRunner:
                 candidates.append(rf"C:\Program Files\KiCad\{ver}\bin\python.exe")
             candidates.append(r"C:\Program Files\KiCad\bin\python.exe")
         else:
-            # Inside pcbnew on Linux/macOS sys.executable is often the KiCad binary itself,
-            # so fall back to the interpreter KiCad's pcbnew module was built for.
-            candidates.append(
-                "/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3"
-            )
+            # Inside pcbnew on Linux/macOS sys.executable is often the KiCad binary itself.
+            # Distro packages install pcbnew for the system python3, which may not be the
+            # first python3 on PATH (conda, pyenv, venvs), so the system paths come first.
+            candidates += [
+                "/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3",
+                "/usr/bin/python3",
+                "/usr/local/bin/python3",
+            ]
             on_path = shutil.which("python3")
             if on_path:
                 candidates.append(on_path)
-            candidates.append("/usr/bin/python3")
 
+        checked: List[str] = []
         for candidate in candidates:
-            if not candidate or not os.path.isfile(candidate):
+            if not candidate or candidate in checked or not os.path.isfile(candidate):
                 continue
-            name = os.path.basename(candidate).lower()
-            if _PYTHON_NAME.match(name):
+            checked.append(candidate)
+            if not _PYTHON_NAME.match(os.path.basename(candidate).lower()):
+                continue
+            if os.name == "nt" or _imports_pcbnew(candidate):
                 return candidate
 
         raise RuntimeError(
-            f"KiCad Python interpreter not found. sys.executable was: {sys.executable}"
+            "No Python interpreter that can import KiCad's pcbnew module was found. "
+            f"sys.executable was: {sys.executable}; checked: {', '.join(checked) or 'none'}"
         )
 
     def _resolve_jlc_plugin_dir(self) -> str:
