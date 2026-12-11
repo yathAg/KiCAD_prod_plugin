@@ -1,16 +1,16 @@
 {
-    "$schema":  "https://gitlab.com/kicad/code/kicad/-/raw/master/kicad/pcm/schemas/pcm.v1.schema.json#/definitions/Repository",
-    "name":  "yatha KiCad Production Plugins",
-    "maintainer":  {
-                       "contact":  {
-                                       "web":  "https://github.com/yatha"
-                                   },
-                       "name":  "yatha"
-                   },
-    "packages":  {
-                     "update_time_utc":  "2026-03-07 20:22:45",
-                     "url":  "https://raw.githubusercontent.com/yathAg/KiCAD_prod_plugin/main/packages.json",
-                     "sha256":  "68277bd67e74e65c199456da29c1eaf0d6bd029118ef9f70f9ff74b104caf3b8",
-                     "update_timestamp":  1772914965
-                 }
+    "$schema": "https://gitlab.com/kicad/code/kicad/-/raw/master/kicad/pcm/schemas/pcm.v1.schema.json#/definitions/Repository",
+    "name": "yatha KiCad Production Plugins",
+    "maintainer": {
+        "name": "yatha",
+        "contact": {
+            "web": "https://github.com/yatha"
+        }
+    },
+    "packages": {
+        "url": "https://raw.githubusercontent.com/yathAg/KiCAD_prod_plugin/main/packages.json",
+        "sha256": "cf47ecd7e281026184082c07eaebc77cf12ee34eec2572b2a6bbfa1cbb94c8fd",
+        "update_time_utc": "2026-12-11 12:05:55",
+        "update_timestamp": 1796990755
+    }
 }
