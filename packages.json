@@ -1,49 +1,51 @@
 {
-    "$schema":  "https://gitlab.com/kicad/code/kicad/-/raw/master/kicad/pcm/schemas/pcm.v1.schema.json#/definitions/PackageArray",
-    "packages":  [
-                     {
-                         "$schema":  "https://go.kicad.org/pcm/schemas/v1",
-                         "name":  "One Click Production",
-                         "description":  "Runs JLC toolkit, schematic PDF, and top/bottom 3D images in one click.",
-                         "description_full":  "One click KiCad production flow for PCB projects: JLC toolkit generation using fabrication-toolkit-options.json, schematic PDF export, and 3D render export (TOP/BOT).",
-                         "identifier":  "com.github.yatha.kicad-prod-plugin",
-                         "type":  "plugin",
-                         "author":  {
-                                        "contact":  {
-                                                        "web":  "https://github.com/yatha"
-                                                    },
-                                        "name":  "yatha"
-                                    },
-                         "maintainer":  {
-                                            "contact":  {
-                                                            "web":  "https://github.com/yatha"
-                                                        },
-                                            "name":  "yatha"
-                                        },
-                         "license":  "MIT",
-                         "resources":  {
-                                           "homepage":  "https://github.com/yatha"
-                                       },
-                         "tags":  [
-                                      "kicad",
-                                      "production",
-                                      "jlcpcb"
-                                  ],
-                         "versions":  [
-                                          {
-                                              "version":  "1.0.1",
-                                              "status":  "stable",
-                                              "kicad_version":  "9.0",
-                                              "runtime":  "swig",
-                                              "platforms":  [
-                                                                "windows"
-                                                            ],
-                                              "download_url":  "https://raw.githubusercontent.com/yathAg/KiCAD_prod_plugin/main/one-click-production-1.0.1.zip",
-                                              "download_sha256":  "2fffa8a991917a2dcf65f91f8ba9107ba8e470ed5ca287b065401e238fe364df",
-                                              "download_size":  7329,
-                                              "install_size":  16143
-                                          }
-                                      ]
-                     }
-                 ]
+    "$schema": "https://gitlab.com/kicad/code/kicad/-/raw/master/kicad/pcm/schemas/pcm.v1.schema.json#/definitions/PackageArray",
+    "packages": [
+        {
+            "$schema": "https://go.kicad.org/pcm/schemas/v1",
+            "name": "One Click Production",
+            "description": "Runs JLC toolkit, schematic PDF, and top/bottom 3D images in one click.",
+            "description_full": "One click KiCad production flow for PCB projects: JLC toolkit generation using fabrication-toolkit-options.json, schematic PDF export, and 3D render export (TOP/BOT).",
+            "identifier": "com.github.yatha.kicad-prod-plugin",
+            "type": "plugin",
+            "author": {
+                "name": "yatha",
+                "contact": {
+                    "web": "https://github.com/yatha"
+                }
+            },
+            "maintainer": {
+                "name": "yatha",
+                "contact": {
+                    "web": "https://github.com/yatha"
+                }
+            },
+            "license": "MIT",
+            "resources": {
+                "homepage": "https://github.com/yatha"
+            },
+            "tags": [
+                "kicad",
+                "production",
+                "jlcpcb"
+            ],
+            "versions": [
+                {
+                    "version": "1.0.2",
+                    "status": "stable",
+                    "kicad_version": "9.0",
+                    "runtime": "swig",
+                    "platforms": [
+                        "windows",
+                        "linux",
+                        "macos"
+                    ],
+                    "download_url": "https://raw.githubusercontent.com/yathAg/KiCAD_prod_plugin/main/one-click-production-1.0.2.zip",
+                    "download_sha256": "239d1f844aec1e23bcd67b3571db0d45c75be22277211c2b4158f18896b9b265",
+                    "download_size": 8311,
+                    "install_size": 18989
+                }
+            ]
+        }
+    ]
 }

@@ -7,12 +7,12 @@ Runs this flow from KiCad PCB Editor in one click:
 3. 3D top/bottom image export
 
 Defaults used for images:
-- preset: `Production`
+- preset: `Production` (falls back to KiCad's default 3D view settings if that preset does not exist)
 - quality: `basic`
 
 Output folder:
-- `<project>\production`
+- `<project>/production`
 
 Expected environment:
-- KiCad 9.x
-- Installed JLC plugin (`com_github_bennymeg_JLC-Plugin-for-KiCad`) in KiCad plugins directory
+- KiCad 9.0 or newer (Windows, Linux, macOS)
+- Installed JLC plugin (`com_github_bennymeg_JLC-Plugin-for-KiCad`) in KiCad's 3rd-party plugins directory
