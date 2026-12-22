@@ -28,6 +28,16 @@ def _imports_pcbnew(python_exe: str) -> bool:
     return result.returncode == 0
 
 
+def _windows_kicad_bins() -> List[str]:
+    """KiCad bin folders on Windows: installed for all users, or for the current user only."""
+    roots = [r"C:\Program Files\KiCad"]
+    local = os.environ.get("LOCALAPPDATA")
+    if local:
+        roots.append(os.path.join(local, "Programs", "KiCad"))
+    bins = [os.path.join(root, ver, "bin") for root in roots for ver in _KICAD_VERSIONS]
+    return bins + [os.path.join(root, "bin") for root in roots]
+
+
 class OneClickProductionPlugin(pcbnew.ActionPlugin):
     def __init__(self):
         self.name = "One Click Production"
@@ -93,7 +103,7 @@ class _ProductionRunner:
         self.board_path = os.path.abspath(board_path)
         self.project_dir = os.path.dirname(self.board_path)
         self.board_name = os.path.splitext(os.path.basename(self.board_path))[0]
-        self.schematic_path = self._resolve_single_file(self.project_dir, ".kicad_sch")
+        self.schematic_path = self._resolve_schematic()
         self.production_dir = os.path.join(self.project_dir, "production")
         self.python_exe = self._resolve_kicad_python()
         self.kicad_cli = self._resolve_kicad_cli()
@@ -112,6 +122,14 @@ class _ProductionRunner:
         options_args = self._build_jlc_option_args()
         bootstrap_code = (
             "import importlib.util, os, runpy, sys\n"
+            # The JLC toolkit's __init__.py registers a pcbnew ActionPlugin.
+            # Outside the KiCad GUI that trips a wxWidgets assert
+            # (action_plugin.cpp: PgmOrNull()); silence the assert dialog.
+            "try:\n"
+            "    import wx\n"
+            "    wx.DisableAsserts()\n"
+            "except Exception:\n"
+            "    pass\n"
             "pkg_name = '_kicad_jlc_toolkit'\n"
             "pkg_dir = os.environ['JLC_TOOLKIT_DIR']\n"
             "spec = importlib.util.spec_from_file_location("
@@ -197,9 +215,7 @@ class _ProductionRunner:
             "/usr/local/bin/kicad-cli",
             "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli",
         ]
-        for ver in _KICAD_VERSIONS:
-            candidates.append(rf"C:\Program Files\KiCad\{ver}\bin\kicad-cli.exe")
-        candidates.append(r"C:\Program Files\KiCad\bin\kicad-cli.exe")
+        candidates += [os.path.join(folder, "kicad-cli.exe") for folder in _windows_kicad_bins()]
 
         for candidate in candidates:
             if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
@@ -216,9 +232,7 @@ class _ProductionRunner:
             candidates.append(os.path.join(exe_dir, "python3"))
 
         if os.name == "nt":
-            for ver in _KICAD_VERSIONS:
-                candidates.append(rf"C:\Program Files\KiCad\{ver}\bin\python.exe")
-            candidates.append(r"C:\Program Files\KiCad\bin\python.exe")
+            candidates += [os.path.join(folder, "python.exe") for folder in _windows_kicad_bins()]
         else:
             # Inside pcbnew on Linux/macOS sys.executable is often the KiCad binary itself.
             # Distro packages install pcbnew for the system python3, which may not be the
@@ -296,11 +310,21 @@ class _ProductionRunner:
         preferred = [m for m in matches if ("bennymeg" in m.lower() or "jlc" in m.lower())]
         return preferred[0] if preferred else matches[0]
 
-    def _resolve_single_file(self, folder: str, ext: str) -> str:
-        entries = [f for f in os.listdir(folder) if f.lower().endswith(ext.lower())]
-        if len(entries) != 1:
-            raise RuntimeError(f"Expected exactly one '{ext}' file in {folder}, found {len(entries)}.")
-        return os.path.join(folder, entries[0])
+    def _resolve_schematic(self) -> str:
+        # Hierarchical projects have several .kicad_sch files (root + sub-sheets).
+        # The root sheet shares the board name; its PDF includes the full hierarchy.
+        root = os.path.join(self.project_dir, f"{self.board_name}.kicad_sch")
+        if os.path.isfile(root):
+            return root
+
+        entries = [f for f in os.listdir(self.project_dir) if f.lower().endswith(".kicad_sch")]
+        if len(entries) == 1:
+            return os.path.join(self.project_dir, entries[0])
+
+        raise RuntimeError(
+            f"Could not identify the root schematic in {self.project_dir}. "
+            f"Expected '{self.board_name}.kicad_sch' next to the board file."
+        )
 
     def _build_jlc_option_args(self) -> List[str]:
         config_path = os.path.join(self.project_dir, "fabrication-toolkit-options.json")

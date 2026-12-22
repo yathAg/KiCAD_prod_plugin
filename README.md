@@ -8,12 +8,15 @@ The plugin runs your production flow in one click:
 - schematic PDF export
 - 3D top and bottom image export
 
+Boards with several schematic sheets work: the PDF is made from `<board name>.kicad_sch` and includes all sheets.
+
 ## Prerequisite
 Install the **JLC / Fabrication Toolkit** KiCad plugin first. This plugin depends on it.
 
 ## Platforms
 KiCad 9.0 or newer (tested on 10.0) on Windows, Linux and macOS. The plugin finds:
 - `kicad-cli` next to KiCad, on `PATH` (`/usr/bin/kicad-cli` for the Ubuntu PPA), or in the default install folder
+  (on Windows: installed for all users, or for the current user only)
 - KiCad's Python (`python.exe` on Windows; `python3` on Linux/macOS, the interpreter KiCad's `pcbnew` module is built for)
 - the JLC toolkit in KiCad's 3rd-party plugin folder for 10.0, 9.0 or 8.0
   (`~/.local/share/kicad/<ver>/3rdparty/plugins` on Linux, `Documents\KiCad\<ver>\3rdparty\plugins` on Windows)

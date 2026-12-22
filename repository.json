@@ -9,8 +9,8 @@
     },
     "packages": {
         "url": "https://raw.githubusercontent.com/yathAg/KiCAD_prod_plugin/main/packages.json",
-        "sha256": "cf47ecd7e281026184082c07eaebc77cf12ee34eec2572b2a6bbfa1cbb94c8fd",
-        "update_time_utc": "2026-12-11 12:05:55",
-        "update_timestamp": 1796990755
+        "sha256": "050a24f8a5fd66114ea6e8547cb1287a1792ee1036c1fa39c33efc81f40cccae",
+        "update_time_utc": "2026-12-22 21:57:43",
+        "update_timestamp": 1797976663
     }
 }
